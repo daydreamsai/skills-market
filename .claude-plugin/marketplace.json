@@ -232,6 +232,25 @@
       ],
       "category": "taskmarket",
       "license": "MIT"
+    },
+    {
+      "name": "verdix",
+      "source": "./plugins/verdix",
+      "description": "Screen a Base recipient address with the x402-paid Verdix risk API before an agent sends, approves or registers a payout address",
+      "version": "1.0.0",
+      "author": {
+        "name": "Verdix"
+      },
+      "keywords": [
+        "lucid-agents",
+        "x402",
+        "base",
+        "usdc",
+        "security",
+        "address-poisoning"
+      ],
+      "category": "security",
+      "license": "MIT"
     }
   ]
 }
