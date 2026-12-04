@@ -1242,8 +1242,13 @@ gets a card only when its workflow pays automatically (any step with payout "aut
 schedule's automatic payouts. Creating a workflow, cancelling a run, and pausing or cancelling a
 schedule need no card beyond the grant. Each run card states the payout mode: either "pays the bounty
 automatically from the review's recommendation" or "each payout waits for you to confirm". Runs started
-by a schedule need no card either; they spend only within the cap. The tasks an agent-started run opens
-count against the agent's grant, and keep counting after the run ends.
+by a schedule need no card either; they spend only within the cap. Each run card starts one run. The
+tasks an agent-started run opens count against the agent's grant, and keep counting after the run ends
+and after its workflow is deleted. A task that expires stops counting; a cancelled one still counts,
+since an evaluator's rejection keeps the evaluator's fee. A running run counts at the worst case of the
+document it started with, whatever later edits change. When you revoke the agent's grant, its running
+runs open no further task. The tasks they already opened still settle and pay out; each run is then
+cancelled.
 
 Refusals match the CLI and web app. A run or schedule whose worst case is larger than the cap left
 is refused before any card appears. Delete is refused while a run is running or failed, and while a

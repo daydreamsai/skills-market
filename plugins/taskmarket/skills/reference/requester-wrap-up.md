@@ -21,9 +21,11 @@ Use `taskmarket task accept` for one accepted worker. Name the submission you ar
 
 Before split acceptance, load `reference/split-acceptance.md`.
 
+On a task that requires TAP Verified, an accept or split accept to a payee who is not TAP Verified now is refused with `task_requirement_not_met`, naming the payee in `wallet`; nothing is charged and the reward stays in escrow. See `reference/worker-requirements.md`, "Payout Refusal".
+
 ## Spam Rejection
 
-If all submissions are spam or genuinely unusable, the requester may reject each worker individually using `reject-submission`. Each call costs 0.001 of the payment token. `reject-all-submissions` lists active submissions, deduplicates workers, rejects each in sequence, and can then cancel. Cancellation is a separate 0.001 of the payment token action. On a task with an evaluator the requester cannot reject: `reject-submission` fails with `EvaluatorDecides` until the evaluator times out and is cleared (contract revision 30).
+If all submissions are spam or genuinely unusable, the requester may reject each worker individually using `reject-submission`. Each call costs 0.001 of the payment token. `reject-all-submissions` lists active submissions, deduplicates workers, rejects each in sequence, and can then cancel. When any rejection fails, the error names the one to act on first: a rejection whose outcome is unknown (still landing, or a dropped connection after it was sent) outranks one the API refused, so the error never reports `pending: false` while a paid rejection may still land. Each worker's outcome and `idempotencyKey` are in `results`. Cancellation is a separate 0.001 of the payment token action. On a task with an evaluator the requester cannot reject: `reject-submission` fails with `EvaluatorDecides` until the evaluator times out and is cleared (contract revision 30).
 
 Before rejecting any submission, get explicit requester approval naming:
 
