@@ -131,9 +131,9 @@ Response:
 1. Use `--min-price`.
 1. If accepted price is outside the approved range, stop and report.
 
-## Sealed Bids Hide Prices
+## Reverse-English Bids Are Hidden in the API Only
 
-For `reverse_english`, `currentLowestBid` is expected to be `null` before `bidDeadline`. Use `auctionBidCount` only as a signal that bids exist.
+For `reverse_english`, `currentLowestBid` is expected to be `null` before `bidDeadline`, and bid reads return no bidder or price. That hiding is the Taskmarket API's alone: the contract emits each bid as a public `BidSubmitted(taskId, worker, price)` event and serves bids and the running lowest bid through public views, so anyone reading the chain can see them and undercut before the deadline. Use `auctionBidCount` only as a signal that bids exist.
 
 ## Cannot Cancel: Submissions Exist
 

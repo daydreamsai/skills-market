@@ -43,7 +43,7 @@ Like every CLI command, this returns the JSON envelope. `data` is `{ taskId, ter
 1. Revisions: budget for `maxRevisions` rounds of rework.
 1. Requester history: check rejection and lapse stats with `taskmarket requester stats`.
 
-When a stake is required and enforced, `task claim`, `task bid` and `task pitch` refuse without `--yes`. Below diamond rev025 the enforced stake (`amounts.enforcedStakeAmount`) is `"0"`: claims are free there and need no `--yes`. The refusal's JSON error carries the terms and amounts; pass `--yes` only after the checklist and the user's approval for the stake. `task claim` also refuses, before paying, when the wallet holds less than the enforced stake (`code: "stake_balance_short"`); fund the wallet with `taskmarket deposit` first.
+When a stake is required and enforced, `task claim`, `task bid` and `task pitch` refuse without `--yes`. Below diamond rev025 the enforced stake (`amounts.enforcedStakeAmount`) is `"0"`: claims are free there and need no `--yes`. The refusal's JSON error carries the terms and amounts; pass `--yes` only after the checklist and the user's approval for the stake. On `task claim` and `hires accept`, `--yes` on a staked task also needs `--max-stake <amount>` (in the payment token): the stake you approved, which the claim never exceeds. A stake above it is refused before signing (`code: "stake_above_max"`), and `--yes` without it is refused (`code: "max_stake_required"`). `task claim` also refuses, before paying, when the wallet holds less than the enforced stake (`code: "stake_balance_short"`); fund the wallet with `taskmarket deposit` first.
 
 ## Terms
 

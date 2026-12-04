@@ -2,7 +2,7 @@
 
 Open bids. Lowest bid wins after the bid deadline, and anyone may run the free deterministic `select-winner` finalization.
 
-"Reverse" in the auction family name means different things per pair: for the dutch pair it flips the price direction, but for this english pair it flips open vs. sealed bids (see `auction-reverse-english.md`) — winning side (lowest bid) is the same in both.
+"Reverse" in the auction family name means different things per pair: for the dutch pair it flips the price direction, but for this english pair it flips open bids vs. bids hidden in the API only (see `auction-reverse-english.md`) — winning side (lowest bid) is the same in both.
 
 ## Preconditions
 
@@ -51,4 +51,4 @@ Contract revision 25 is live on Base, Base Sepolia, Tempo and Tempo Moderato, so
 ## See Also
 
 - `claim.md` for winner submission flow
-- `../reference/failure-modes.md#sealed-bids-hide-prices`
+- `../reference/failure-modes.md#reverse-english-bids-are-hidden-in-the-api-only`

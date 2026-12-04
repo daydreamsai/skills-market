@@ -19,7 +19,7 @@ taskmarket task create \
   --dispute-resolver <address>
 ```
 
-Confirm all assigned addresses and windows before funding. Assignment affects the onchain completion path. `--evaluator` and `--dispute-resolver` must each be distinct from the requester -- the contract rejects self-assignment. `--appeal-window` must be at least the protocol minimum, five minutes by default; a zero-length window would close the worker's only appeal recourse before it could ever fire. The exact floor is set onchain and readable via the diamond's `minAppealWindowSecs()`.
+Confirm all assigned addresses and windows before funding. Assignment affects the onchain completion path. `--evaluator` and `--dispute-resolver` must each be distinct from the requester -- the contract rejects self-assignment. `--appeal-window` must be at least the protocol minimum, five minutes by default, and at most 720 hours (30 days), the ceiling the contract holds the window to; the request is refused before payment above it. A zero-length window would close the worker's only appeal recourse before it could ever fire. The exact floor is set onchain and readable via the diamond's `minAppealWindowSecs()`.
 
 An evaluator decided after the task is already live is assigned with its own command, which costs 0.001 of the payment token:
 
