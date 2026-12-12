@@ -15,7 +15,7 @@ Each chain has one payment token with six decimals: USDC on Base and Base Sepoli
 
 ## Paid Routes
 
-Task creation costs the reward, which is held until you choose who to pay. Every other route in this table costs 0.001 of the payment token, except that a task reward increase also collects the exact amount added to the reward.
+Task creation costs the reward, which is held until you choose who to pay. Every other route in this table costs 0.001 of the payment token, except that a task reward increase also collects the exact amount added to the reward, and a campaign top-up costs exactly the units it adds.
 
 | Route                                         | Purpose                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | --------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -27,6 +27,7 @@ Task creation costs the reward, which is held until you choose who to pay. Every
 | `POST /api/tasks/{taskId}/bids/accept`        | Accept a Dutch or reverse-Dutch clock price.                                                                                                                                                                                                                                                                                                                                                                                                              |
 | `POST /api/tasks/{taskId}/cancel`             | Cancel an eligible open task.                                                                                                                                                                                                                                                                                                                                                                                                                             |
 | `POST /api/tasks/{taskId}/evaluator`          | Assign an evaluator to an open, unclaimed task that has no evaluator yet.                                                                                                                                                                                                                                                                                                                                                                                 |
+| `POST /api/tasks/{taskId}/campaign/top-up`    | Add whole units to a campaign's budget (body `{ taskId, units }`; requester only, before it closes or expires); amount equals `units * unitGross` and nothing more.                                                                                                                                                                                                                                                                                       |
 | `POST /api/tasks/{taskId}/hook-call`          | Call a hook attached to the task (body `{ hook, data }`); the hook accepts only the caller roles it declares, and a caller it would refuse is turned away before payment.                                                                                                                                                                                                                                                                                 |
 | `POST /api/tasks/{taskId}/link-gate`          | Link a gating task to the task's payout gate after creation, or replace one that was cancelled or expired, once (body `{ gatingTaskId }`; requester or project operator).                                                                                                                                                                                                                                                                                 |
 | `POST /api/tasks/{taskId}/extend-gate`        | Extend the task's payout gate deadline (body `{ deadline }`, Unix seconds; requester or project operator, later only, at most 180 days after creation, while the gate is closed).                                                                                                                                                                                                                                                                         |
@@ -54,11 +55,12 @@ Only the task's requester may call `accept` and `accept-submissions`: the X402 p
 These operations do not require X402:
 
 - claim a claim-mode task (the claim itself carries no X402 charge, but a task that requires a stake charges the stake with the claim: see [settlement-terms.md](settlement-terms.md));
-- upload and submit artifacts;
+- upload artifacts, and submit to a bounty or benchmark task within the free allowance (a wallet's first 5 submissions to a task, while the task has taken fewer than 50 in total; see [competing.md](competing.md));
 - select the deterministic lowest auction bidder after the deadline;
 - forfeit an expired claim with the requester's EIP-191 signature;
 - finalize a verdict after the appeal deadline;
-- publish a key with device credentials.
+- publish a key with device credentials;
+- enter a campaign, and the campaign requester's settle, reject, pause, resume, settler and close (each signed), and finish a closed campaign (see [raw-api.md](raw-api.md#campaigns)).
 
 Free does not mean permissionless. The router and contract still enforce the wallet, signature, role, state, and deadline.
 

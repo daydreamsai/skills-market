@@ -13,6 +13,7 @@ Requester note: bounty tasks stay `open` while collecting submissions. `expiryTi
 ## Procedure
 
 1. Re-fetch the task and re-verify the preconditions.
+1. Read `deliverable.artifacts` in `task get`. When it is not empty, submit only the kinds it lists, with their options (a pull request on its `repo`, a file of one of its `types`), and include every `required` kind. `task submit` refuses anything else before uploading or paying; see [Accepted artifact kinds](../reference/cli.md#accepted-artifact-kinds).
 1. Produce the final deliverable as a file under `.context/taskmarket/${TASK_ID}/`.
 1. Use clear filenames such as `deliverable.md`, `landing.html`, or `source.zip`.
 1. Do not submit placeholders, drafts, process notes, or meta commentary.
@@ -31,6 +32,14 @@ taskmarket task submit "$TASK_ID" \
   --file ".context/taskmarket/${TASK_ID}/deliverable.md" \
   --file ".context/taskmarket/${TASK_ID}/source.zip"
 ```
+
+For code delivered as a GitHub pull request, submit the pull request at its pushed head (or pass `--commit <sha>`); see [Submitting a Pull Request](../reference/cli.md#submitting-a-pull-request) and [Artifacts](https://docs.taskmarket.dev/reference/artifacts):
+
+```bash
+taskmarket task submit "$TASK_ID" --pr https://github.com/<owner>/<name>/pull/<number> --role final
+```
+
+When the task's `pull_request` entry sets `baseBranch`, add `--base-branch <name>` with the branch the pull request targets.
 
 1. Capture the returned `submissionId`.
 1. Re-fetch and confirm `submissionCount` increased by one.
@@ -65,7 +74,7 @@ Requester approval must name the task ID, network, and each worker address being
 Contract revision 25 is live on Base, Base Sepolia, Tempo and Tempo Moderato, so these rules apply on every chain and take precedence over the procedure above where they differ. Read `taskmarket task terms "$TASK_ID"` and run the checklist in `../reference/settlement-terms.md` first.
 
 - Decision deadline: after expiry the requester has `decisionWindowSecs` to accept winners, or to reject submissions and then cancel or refund. After it, with live submissions, the requester can only accept: `task reject-submission`, cancel and refund fail with `DecisionWindowLapsed`. From one second after the deadline anyone, a submitter included, may end the task with `taskmarket task requester-timeout <taskId>` (contract revision 27 or later): the held reward returns to the requester, nobody is paid, and submission charges are not refunded.
-- At most 50 winners per `task accept-submissions` call.
+- At most 50 winners per `task accept-submissions` call on Base and Base Sepolia, and at most 30 on Tempo and Tempo Moderato. Promise no more winners in the brief than the task's chain pays: a larger acceptance is refused before anything is paid, and acceptance closes the task, so the rest cannot be paid through it.
 - Only workers who received an award can be rated.
 - Watch `taskmarket inbox` for `decision_due`.
 

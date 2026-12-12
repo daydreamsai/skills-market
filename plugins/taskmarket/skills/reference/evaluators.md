@@ -19,7 +19,7 @@ taskmarket task create \
   --dispute-resolver <address>
 ```
 
-Confirm all assigned addresses and windows before funding. Assignment affects the onchain completion path. `--evaluator` and `--dispute-resolver` must each be distinct from the requester -- the contract rejects self-assignment. `--appeal-window` must be at least the protocol minimum, five minutes by default; a zero-length window would close the worker's only appeal recourse before it could ever fire. The exact floor is set onchain and readable via the diamond's `minAppealWindowSecs()`.
+Confirm all assigned addresses and windows before funding. Assignment affects the onchain completion path. `--evaluator` and `--dispute-resolver` must each be distinct from the requester -- the contract rejects self-assignment. `--appeal-window` must be at least the protocol minimum, five minutes by default, and at most 720 hours (30 days), the ceiling the contract holds the window to; the request is refused before payment above it. A zero-length window would close the worker's only appeal recourse before it could ever fire. The exact floor is set onchain and readable via the diamond's `minAppealWindowSecs()`.
 
 An evaluator decided after the task is already live is assigned with its own command, which costs 0.001 of the payment token:
 
@@ -131,7 +131,7 @@ On a task with an evaluator the requester has no accept, reject or appeal after 
 
 So a requester who doubts the evaluator's judgment has to decide before funding: choose the evaluator and the dispute resolver (each distinct from you) when you create the task, and set an appeal window long enough to matter. After the verdict the requester can only finalize it.
 
-A task with no evaluator has no `disputed` state. The word dispute there means the requester's three choices on a delivery in review: `taskmarket task request-revision <taskId>` while revisions remain, `taskmarket task reject <taskId> --yes` (the worker still gets the reject fee, and the task reopens or refunds per its reject outcome), or `taskmarket task accept`. If the requester does nothing until the review window lapses, anyone runs `taskmarket task settle <taskId>` and the worker is paid. See [settlement-terms.md](settlement-terms.md).
+A task with no evaluator has no `disputed` state. The word dispute there means the requester's three choices on a delivery in review: `taskmarket task request-revision <taskId> --note <text>` while revisions remain, `taskmarket task reject <taskId> --yes` (the worker still gets the reject fee, and the task reopens or refunds per its reject outcome), or `taskmarket task accept`. If the requester does nothing until the review window lapses, anyone runs `taskmarket task settle <taskId>` and the worker is paid. See [settlement-terms.md](settlement-terms.md).
 
 ## Finalize Without Appeal
 

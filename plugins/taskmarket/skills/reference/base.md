@@ -81,7 +81,8 @@ The Diamond's `defaultFeeBps()` is the source of truth for the platform fee; a t
 | Remote Sponsored Task hook V2 (proxy)       | `0x6B2592fef561EA285c577aC24C245fcA1260dB9E` |
 | DREAMS reward hook V2 (proxy, default hook) | `0x6fcFc03ecd973a2603cf44C36d8FFe7B211a6155` |
 | DREAMS reward vault V2                      | `0x777f42F367f23cAd65993d8d3b996E06b9A003fF` |
-| DREAMS epoch budget V2                      | `0xC99cb885e9049f6FF7359DD60dC3b2a44c35dBfd` |
+| DREAMS epoch budget V2                      | `0xAFA6408e8F59CCC6bC08963c3B367669dF7Db0Bd` |
+| DREAMS epoch budget V2 (previous)           | `0xC99cb885e9049f6FF7359DD60dC3b2a44c35dBfd` |
 | Payment method / fee model                  | `eip3009` (x402) / `native`                  |
 | Public RPC                                  | `https://mainnet.base.org`                   |
 | Explorer                                    | `https://basescan.org`                       |
@@ -104,7 +105,8 @@ Forwarder v2 relays Base Mainnet calls; the earlier forwarder v1 (`0x8884f95B69d
 | Remote Sponsored Task hook V2 (proxy) | `0xf1ed60E6fDAcFe8D1Ed25D785B84d950809d97da` |
 | DREAMS reward hook V2 (proxy)         | `0x9b9d29A57360F78c5b663AC3FbA087Ee48d06817` |
 | DREAMS reward vault V2                | `0x5eC6Cd6601dB3D393Ad30944c47252D350c3a946` |
-| DREAMS epoch budget V2                | `0x12345a6693C6D6E84D062C3dA9dAE010056F289d` |
+| DREAMS epoch budget V2                | `0x38a0882bABBca17129cC91a979fc42a104A391eE` |
+| DREAMS epoch budget V2 (previous)     | `0x12345a6693C6D6E84D062C3dA9dAE010056F289d` |
 | Payment method / fee model            | `eip3009` (x402) / `native`                  |
 | Public RPC                            | `https://sepolia.base.org`                   |
 | Explorer                              | `https://sepolia.basescan.org`               |

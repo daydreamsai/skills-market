@@ -2,7 +2,7 @@
 
 Open bids. Lowest bid wins after the bid deadline, and anyone may run the free deterministic `select-winner` finalization.
 
-"Reverse" in the auction family name means different things per pair: for the dutch pair it flips the price direction, but for this english pair it flips open vs. sealed bids (see `auction-reverse-english.md`) — winning side (lowest bid) is the same in both.
+"Reverse" in the auction family name means different things per pair: for the dutch pair it flips the price direction, but for this english pair it flips open bids vs. bids hidden in the API only (see `auction-reverse-english.md`) — winning side (lowest bid) is the same in both.
 
 ## Preconditions
 
@@ -36,7 +36,7 @@ taskmarket task select-winner "$TASK_ID"
 
 Contract revision 25 is live on Base, Base Sepolia, Tempo and Tempo Moderato, so these rules apply on every chain and take precedence over the procedure above where they differ. Read `taskmarket task terms "$TASK_ID"` and run the checklist in `../reference/settlement-terms.md` first.
 
-- A delivered auction is no longer paid automatically at expiry. The requester has `reviewWindowSecs` to accept, reject or request a revision; if they do nothing, the worker runs `taskmarket task settle "$TASK_ID"` to be paid at the accepted price.
+- A delivered auction is no longer paid automatically at expiry. The requester has `reviewWindowSecs` to accept, reject or request a revision (a revision request carries the requester's note, `revisionFeedback`); if they do nothing, the worker runs `taskmarket task settle "$TASK_ID"` to be paid at the accepted price.
 - Reject: the worker receives `rejectFeeAmount` on the settled price (less the platform fee), the rest of the held reward returns to the requester, and the auction ends. It is never re-bid; the requester creates a new auction.
 - Bids carry no stake, and terms do not freeze on a bid alone, only once a bidder is selected.
 - With an evaluator, the verdict and appeal window govern instead of the review terms.
@@ -51,4 +51,4 @@ Contract revision 25 is live on Base, Base Sepolia, Tempo and Tempo Moderato, so
 ## See Also
 
 - `claim.md` for winner submission flow
-- `../reference/failure-modes.md#sealed-bids-hide-prices`
+- `../reference/failure-modes.md#reverse-english-bids-are-hidden-in-the-api-only`

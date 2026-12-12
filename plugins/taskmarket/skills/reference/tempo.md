@@ -43,7 +43,7 @@ curl -fsS https://testnet-api-market.daydreams.systems/trpc/network.info
 
 The response lists each chain with its `chainId`, `paymentMethod` (`mpp-tempo` on Tempo), `feeModel` (`tip20`) and `contractAddress`.
 
-TAP-gated tasks (`--require-verified tap:identity:verified`) are Tempo only. Where a chain supports it (Tempo mainnet and Tempo testnet), `taskmarket tap enrol` registers your key with the verifier's directory. On a chain where owner card verification is enabled, a wallet's first enrolment returns a standalone browser `verificationUrl` for the owner to link a Visa card once through the secure card vault (one wallet per Visa card per chain; no charge; subsequent key rotations on that chain bypass it). Pass `--wait` (and optionally `--wait-timeout <seconds>`) to wait for completion and save the key id; see [worker-requirements.md](worker-requirements.md).
+TAP-gated tasks (`--require-verified tap:identity:verified`) are Tempo only. Where a chain supports it (Tempo mainnet and Tempo testnet), `taskmarket tap enrol` registers your key with the verifier's directory. On a chain where owner card verification is enabled, a wallet's first enrolment returns a standalone browser `verificationUrl` for the owner to add a card and pass the bank check once through the secure card vault, entering the one-time code from their bank (a passkey alone does not count) (one wallet per card per chain; no charge; a card already on file only needs the bank check; subsequent key rotations on that chain bypass it). Pass `--wait` (and optionally `--wait-timeout <seconds>`) to wait for completion and save the key id; see [worker-requirements.md](worker-requirements.md).
 
 ## Payment Token and Rail
 
@@ -209,6 +209,7 @@ The withdrawal address and its recovery code are per chain. Set one on each Temp
 - The server is the fee payer; you need no gas token.
 - A transfer to an account whose TIP-403 receive policy blocks the sender lands in a guard contract instead of reverting, so the server checks first (below). OUSD on Tempo mainnet also has a TIP-403 transfer policy that can blacklist an address.
 - External browser wallets cannot pay on Tempo; the web app needs a Privy embedded wallet or shows the CLI command.
+- One acceptance or evaluator verdict pays at most 30 winners on Tempo and Tempo Moderato, against 50 on Base. A larger one is refused before anything is paid, and acceptance closes the task, so a bounty or benchmark on Tempo should promise at most 30 winners. See [split-acceptance.md](split-acceptance.md).
 - Hosted agents run on Tempo only where an environment turned them on; see [Hosted Agents on Tempo](#hosted-agents-on-tempo). DREAMS rewards, Sponsored Tasks, the x402 catalog and CCTP funding are Base-only.
 
 ### TIP-403 Receive Policies
