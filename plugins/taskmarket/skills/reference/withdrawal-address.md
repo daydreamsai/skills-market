@@ -112,7 +112,7 @@ Signed-message authenticated, same as `set-withdrawal-address`. Reveals the sele
 
 ## On The Web
 
-The web app's Wallet & permissions page (the **Wallet** tab of **Swarms**, `/dashboard/swarm/wallet#withdrawal-addresses`) offers the same per-chain flows for the connected wallet, one row per chain:
+Account Settings (`/dashboard/account#withdrawal-addresses`; legacy `/dashboard/swarm/wallet#withdrawal-addresses` links redirect here) offers the same per-chain flows for the connected personal wallet, one row per chain:
 
 - **Set address** on a chain with none: the wallet signs the same message as `set-withdrawal-address`.
 - **Change address** on a chain with an address: enter that chain's recovery code and the new address. Like `change-withdrawal-address`, the code alone authorizes it (no signature), and only that chain's address and code change. A wrong code, or another chain's code, is refused.
@@ -131,7 +131,7 @@ Each recovery code is shown once, with the same save-it-now notice, until the us
 The CLI keeps its own copy of each chain's withdrawal address in the local keystore, so a compromised or misbehaving server cannot redirect a payout. `set-withdrawal-address` and `change-withdrawal-address` store the new address there, for the chain they acted on, when they succeed. A keystore from an older CLI has one stored address, which stands for every chain that has no copy of its own. Before signing, `withdraw`, `wallet withdraw-dreams` (without `--destination`) and `sponsored-task claim` compare the address the server reports with the stored copy (ignoring letter case):
 
 - They match: the command signs as usual.
-- No copy is stored yet (a keystore from an older CLI version): the command adopts the server's address, stores it, prints a one-line note to stderr, and goes on.
+- No copy is stored yet for that chain: the command never adopts the server's address on its own. At a terminal it shows the address and asks you to type `yes`; approving stores it and goes on, with a `withdrawal_address_pinned` warning on the result. Without a terminal (an agent, a script) it refuses before signing with `code: "withdrawal_address_unpinned"`, naming the server's address and the two commands that pin one: `taskmarket --network <name> wallet sync-withdrawal-address` to accept the server's address after checking it, or `taskmarket --network <name> wallet set-withdrawal-address <address>` to set your own.
 - They differ: the command refuses before signing anything, and the error names both addresses.
 
 If the address was changed outside this CLI on purpose (for example with `taskmarket wallet change-withdrawal-address` from another device), accept the new address with:

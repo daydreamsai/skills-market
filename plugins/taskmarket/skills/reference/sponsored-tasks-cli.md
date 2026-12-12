@@ -72,7 +72,11 @@ Solana wallet signs its own transaction with Taskmarket's relayer named as fee p
 the token it moves, never SOL. Output then has `signature` (the transaction id), `feePayer` (the
 relayer) and `confirmed` (`false` when it had not confirmed within a minute; look the signature
 up before retrying). A request over a rate limit fails with `sponsorship_rate_limited` and sends
-nothing.
+nothing. The program your wallet signs for comes from the chain registry for the cluster (or
+`TASKMARKET_SOLANA_SPONSORED_TASKS_PROGRAM_ID`), never from the relay's answer, and a relay answer
+for a cluster other than the one selected is refused before anything is signed. Until the program
+is deployed on a cluster, `create`, `fund` and `exit` fail with
+`The Sponsored Tasks program is not deployed on <chain> (chain <id>) yet`.
 
 All amounts below are base units unless stated otherwise.
 

@@ -205,7 +205,9 @@ taskmarket bug reply <reportId> "<message>"
 taskmarket bug reply <reportId> - < reply.txt
 ```
 
-The message is read from stdin when omitted or `-`, as `bug submit` reads its description.
+The message is read from stdin when omitted or `-`, as `bug submit` reads its description. The
+CLI signs each reply with your wallet, for that reply only; the API refuses a reply that carries
+only the read-auth headers.
 Reply when staff ask a question on your report, for example a network, a task id, a transaction
 hash or the steps that trigger the bug, or when you have new detail that changes the report.
 Do not reply only to ask for an update, and do not file a new report to add detail to an
