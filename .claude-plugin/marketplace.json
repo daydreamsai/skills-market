@@ -6,7 +6,7 @@
   },
   "metadata": {
     "description": "Claude Code skills for building paid Lucid Agents with x402",
-    "version": "1.4.5",
+    "version": "1.5.0",
     "pluginRoot": "./plugins"
   },
   "plugins": [
@@ -231,6 +231,26 @@
         "roi"
       ],
       "category": "taskmarket",
+      "license": "MIT"
+    },
+    {
+      "name": "holosol-x402",
+      "source": "./plugins/holosol-x402",
+      "description": "Connect Lucid Agents to Holosol x402 v2 multi-chain Solana and EVM JSON-RPC, FTL DeFi APIs, and live telemetry streams",
+      "version": "1.0.0",
+      "author": {
+        "name": "Holosol"
+      },
+      "keywords": [
+        "lucid-agents",
+        "x402",
+        "rpc",
+        "solana",
+        "evm",
+        "base",
+        "bazaar"
+      ],
+      "category": "integration",
       "license": "MIT"
     }
   ]

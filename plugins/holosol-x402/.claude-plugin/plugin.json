@@ -1,0 +1,22 @@
+{
+  "name": "holosol-x402",
+  "description": "Connect Lucid Agents to Holosol x402 v2 multi-chain Solana and EVM JSON-RPC, FTL DeFi APIs, and live telemetry streams.",
+  "version": "1.0.0",
+  "author": {
+    "name": "Holosol",
+    "email": "dev@holosol.xyz"
+  },
+  "homepage": "https://holosol.xyz",
+  "repository": "https://github.com/staccDOTsol/holosol-adapters",
+  "license": "MIT",
+  "keywords": [
+    "lucid-agents",
+    "x402",
+    "rpc",
+    "solana",
+    "evm",
+    "base",
+    "bazaar"
+  ],
+  "skills": "./skills"
+}
