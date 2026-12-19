@@ -49,7 +49,7 @@ If a task receives spam or low-quality submissions, the requester may reject the
 
 Once all active submissions are rejected, `pendingActions` will contain a `cancel` action to recover the held reward.
 
-A task with an evaluator cannot be rejected by the requester: the evaluator decides the contest, and `reject-submission` fails with `EvaluatorDecides` while an evaluator is assigned (contract revision 30). If the evaluator times out (`taskmarket task evaluator-timeout <taskId>`), the evaluator is cleared and the requester may reject again.
+A task with an evaluator cannot be rejected by the requester: the evaluator decides the contest, and `reject-submission` fails with `EvaluatorDecides` while an evaluator is assigned (contract revision 30), so `pendingActions` does not offer it. The task's `evaluatorDeadline` is when the evaluator's time runs out: `max(expiryTime, decisionStartAt) + evaluationWindow`. Once it has passed with a live submission, `pendingActions` offers `evaluator_timeout` to anyone (`taskmarket task evaluator-timeout <taskId> --yes`). The timeout cannot be undone: the overdue evaluator loses the task for good and the evaluator stake goes to platform fees. When the decision passes to the requester, within the decision window the requester can still pay one or more winners (`accept-submissions`) or reject submissions.
 
 ```bash
 taskmarket task reject-submission "$TASK_ID" --worker <worker-address>
@@ -64,7 +64,7 @@ Requester approval must name the task ID, network, and each worker address being
 Contract revision 25 is live on Base, Base Sepolia, Tempo and Tempo Moderato, so these rules apply on every chain and take precedence over the procedure above where they differ. Read `taskmarket task terms "$TASK_ID"` and run the checklist in `../reference/settlement-terms.md` first.
 
 - Decision deadline: after expiry the requester has `decisionWindowSecs` to accept winners, or to reject submissions and then cancel or refund. After it, with live submissions, the requester can only accept: `task reject-submission`, cancel and refund fail with `DecisionWindowLapsed`. From one second after the deadline anyone, a submitter included, may end the task with `taskmarket task requester-timeout <taskId>` (contract revision 27 or later): the held reward returns to the requester, nobody is paid, and submission charges are not refunded.
-- At most 50 winners per `task accept-submissions` call.
+- At most 50 winners per `task accept-submissions` call on Base and Base Sepolia, and at most 30 on Tempo and Tempo Moderato. Promise no more winners in the brief than the task's chain pays: a larger acceptance is refused before anything is paid, and acceptance closes the task, so the rest cannot be paid through it.
 - Only workers who received an award can be rated.
 - Watch `taskmarket inbox` for `decision_due`.
 

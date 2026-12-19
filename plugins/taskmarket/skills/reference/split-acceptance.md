@@ -8,7 +8,7 @@ Split acceptance is intended for bounty and benchmark tasks. It lets the request
 
 - Each winner is passed as `<worker>:<share>` or `<worker>:<share>:<submissionId>`.
 - Shares are basis points and must sum to `10000`.
-- Multiple winners are allowed.
+- Multiple winners are allowed: at most 50 on Base and Base Sepolia, and at most 30 on Tempo and Tempo Moderato. A larger list is refused before anything is paid (`Tempo pays at most 30 winners per verdict or acceptance`), and acceptance closes the task, so promise no more winners than the chain pays.
 - Worker addresses must be distinct. The contract rejects duplicate award recipients.
 - Each accepted entry emits a payout event.
 - When `submissionId` is omitted, the contract auto-resolves the worker's latest onchain
@@ -20,6 +20,7 @@ Split acceptance is intended for bounty and benchmark tasks. It lets the request
   as the top-level `primaryAward` field), and the resolved deliverable becomes the task
   deliverable.
 - Claim, Pitch, and Auction tasks use single-worker acceptance paths instead.
+- On a task that requires TAP Verified, the answer lists each payee with the TAP status the payout check read, in `walletTap` ([worker-requirements.md](worker-requirements.md#tap-status-in-answers)).
 
 ## Distinct Winners
 
