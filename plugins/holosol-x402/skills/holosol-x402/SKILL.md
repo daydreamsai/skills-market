@@ -37,8 +37,8 @@ Choose the branch that matches the agent's wallet and runtime. For chain slugs, 
   - Wrap `fetch` with `wrapFetchWithPayment(fetch, client)` so the retry attaches `PAYMENT-SIGNATURE`.
 - **Branch B (Zero-SDK Plain Session URL for unmodified RPC libraries)**:
   - Use when calling standard `viem`, `ethers`, `@solana/web3.js`, `web3.py`, `solana-py`, `cast`, or `solana-cli` without x402 middleware.
-  - Inspect `GET https://holosol.xyz/x402/claim` for live treasury addresses and supported chains/assets.
-  - After confirming an on-chain deposit (`$0.001` minimum covers ~10 reads), `POST https://holosol.xyz/x402/claim` with `{"chain":"<slug>","txSig":"..."}` (Solana) or `{"chain":"<slug>","txHash":"0x..."}` (EVM) to receive a reusable session URL (`https://holosol.xyz/s/<token>` or `https://holosol.xyz/s/<token>/evm/<chain>`).
+  - Fetch `GET https://holosol.xyz/x402/claim` and inspect live `minDepositUsd`, `microDepositExamples`, `methodWeights`, `requestSchema`, treasury addresses, and supported chains/assets (cross-check `pricing`/`methodWeights` from `/.well-known/x402.json`). Derive the minimum deposit and expected number of reads for your planned method from those live fields; do not assume fixed dollar amounts or read counts. Stop if the live terms cannot be retrieved or parsed.
+  - After sending an on-chain deposit that meets the live minimum to a discovered treasury address, `POST https://holosol.xyz/x402/claim` with `{"chain":"<slug>","txSig":"..."}` (Solana) or `{"chain":"<slug>","txHash":"0x..."}` (EVM) to receive a reusable session URL (`https://holosol.xyz/s/<token>` or `https://holosol.xyz/s/<token>/evm/<chain>`).
 - **Branch C (Hosted Streamable HTTP MCP)**:
   - Point MCP-capable agents to `https://holosol.xyz/mcp` (SuperRPC) or `https://ftl.holosol.xyz/mcp` (Solana DEX analytics). Run `initialize` and `tools/list` free before invoking paid tools.
 
@@ -46,17 +46,18 @@ Completion criterion: the chosen branch is configured with an explicit spend cei
 
 ### Step 3: Execute and Verify Settlement
 
-1. Perform a dry-run first when integrating a new route: intercept the second fetch call to confirm `PAYMENT-SIGNATURE` decodes cleanly via `decodePaymentSignatureHeader()` and passes `validatePaymentPayload()`.
-2. On live execution, verify HTTP `200` JSON-RPC output (`result` present, no `-32xxx` error) and record any `PAYMENT-RESPONSE` header settlement receipt via `decodePaymentResponseHeader()`.
+1. **Branch A dry-run (per-call signing only)**: when integrating a new route through `@x402/fetch`, intercept the second fetch call to confirm `PAYMENT-SIGNATURE` decodes cleanly via `decodePaymentSignatureHeader()` and passes `validatePaymentPayload()` before enabling live spend.
+2. **Branch B session verification (no x402 interception)**: there is no x402 retry or `PAYMENT-SIGNATURE` on a prepaid `/s/<token>` URL. Verify the session with the same unmodified RPC library by sending a read-only/free-probe request (`getVersion` on Solana or `eth_chainId` on EVM) to the returned session URL; require HTTP `200` and a valid JSON-RPC `result` with no `-32xxx` error, and confirm the session's TTL/credit terms from the claim response. Never require or expect `PAYMENT-REQUIRED`, `PAYMENT-SIGNATURE`, or `PAYMENT-RESPONSE` on this branch.
+3. On live execution for any branch, verify HTTP `200` JSON-RPC/API output (`result` present, no `-32xxx` error) and record any `PAYMENT-RESPONSE` header settlement receipt via `decodePaymentResponseHeader()` when the branch uses x402.
 
 ## Failure Handling
 
 - **HTTP `402` on retry**: check `PAYMENT-REQUIRED` `error` text, verify wallet USDC balance on the selected CAIP-2 network, and verify the facilitator advertised in `extra.facilitator` supports `(exact, network)` at `<facilitator>/supported`.
 - **No matching scheme/network (`wrapFetchWithPayment` error)**: some product sub-endpoints (for example FTL Solana game routes) may advertise Solana USDC only; switch to `@x402/svm` or obtain a session token via Branch B.
-- **RPC upstream error or rate limit**: do not retry blindly in a loop; inspect the JSON-RPC error code and fall back to another chain/read method or report the exact HTTP status and body.
+- **RPC upstream error or rate limit**: do not retry blindly in a loop; inspect the JSON-RPC error code and recover on the same requested CAIP-2 chain by retrying another advertised provider or an equivalent read method. Never fall back to a different chain, and if recovery fails report the exact HTTP status, body, and requested chain/CAIP-2.
 
 ## Stopping Criteria
 
 Stop and return results when:
 1. Live discovery (`/.well-known/x402.json`) and `402` challenge parsing succeeded without schema errors.
-2. Either dry-run `PAYMENT-SIGNATURE` validation passed (integration/audit mode) or the paid JSON-RPC/API call returned HTTP `200` with verified output (execution mode).
+2. Branch A dry-run `PAYMENT-SIGNATURE` validation passed (integration/audit mode), or the selected branch's paid JSON-RPC/API call returned HTTP `200` with verified output (execution mode), including a verified Branch B session URL call without x402 headers.

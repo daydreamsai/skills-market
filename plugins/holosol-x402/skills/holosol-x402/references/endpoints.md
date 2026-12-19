@@ -11,9 +11,7 @@ Always verify live routes and current pricing from `https://holosol.xyz/.well-kn
 - **Pulse Telemetry** (`POST https://holosol.xyz/pulse/api/x402/stream/players`): Paid JSON telemetry (`POST` with `{}`); free live SSE at `https://holosol.xyz/pulse/sse`.
 - **FTL Solana DeFi** (`GET https://ftl.holosol.xyz/api/x402/games`): Free JSON catalog listing paid `POST https://ftl.holosol.xyz/api/x402/game/*` routes.
 
-## Client Interop Checklist (`@x402/*` v2.34+)
+## Client Interop Endpoint Notes (`@x402/*` v2.34+)
 
-- **Base preference on `/rpc`**: specify a selector preferring `eip155:8453` over `eip155:1` when paying from a Base USDC wallet.
-- **Scheme filtering**: filter `accepts` to `scheme === "exact"` with valid `extra.feePayer` (Solana) or EIP-712 `extra.name` and `extra.version` (EVM) before calling `createPaymentPayload`.
 - **Facilitator alignment**: live facilitators (`facilitator.payai.network`, `facilitator.kobaru.io`, `facilitator.ultravioletadao.xyz`, `x402.dexter.cash`) publish supported v2 kinds and Solana `feePayer` keys at `<facilitator>/supported`.
 - **Adapter repository**: MIT drop-in wrappers for `viem`, `ethers`, `@solana/web3.js`, `web3.py`, `solana-py`, and Go live at `https://github.com/staccDOTsol/holosol-adapters`.
