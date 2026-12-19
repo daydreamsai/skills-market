@@ -953,6 +953,13 @@ rewards are not claimed: Taskmarket pays each one to the Solana address you bind
 [`taskmarket --network solana sponsored-task bind-payout`](sponsored-tasks-cli.md#sponsored-task-bind-payout),
 after the claim delay. Solana vaults are not live yet.
 
+The vault checks your claim signature against the worker address that did the task, on the
+vault's chain. A plain key (EOA) signs the same on every chain, so it can always claim. A contract
+wallet (a smart account or multisig) can claim only if the same contract is deployed at the same
+address on the vault's chain and accepts the signature there (ERC-1271). Without that, its rewards
+from a vault on another chain cannot be claimed, so work tasks funded from another chain with a
+plain key wallet, or deploy the wallet on that chain first.
+
 ### When a reward becomes claimable
 
 A reward is claimable once its `state` is `credited`, which means the task's settlement has been
@@ -998,18 +1005,18 @@ key for up to 60 seconds.
 
 ### Claim errors
 
-| Message | Meaning |
-| --- | --- |
-| No keystore found. Run `taskmarket init` first. | The CLI has no wallet. |
-| `No withdrawal address set. Run: taskmarket wallet set-withdrawal-address <address>` | Set a withdrawal address first. |
-| `No unclaimed entitlement found for this wallet in this vault.` | Nothing to claim: the settlement is not installed yet, you have already claimed, you did not win a share, the `--task-id` is wrong, or the vault has been exited. |
-| `No sponsored task reward for this task` | The task id has no sponsored reward. |
-| `No settlement installed for this task yet` | Settlement has not landed; try again shortly. |
-| `Claim authorization has expired` | The signed deadline passed before the relay. Run the claim again. |
-| `destination does not match registered withdrawal address` | The signed destination is not your withdrawal address. |
-| `Claim in progress, retry` / `Claim nonce not next, retry` | Another claim for your wallet in this vault is in flight. The CLI retries automatically. |
-| `Claim nonce already used` | That nonce has been spent. Run the claim again to get a fresh nonce. |
-| `Claim would revert: <ErrorName>` | The onchain simulation failed. For example `VaultNotActive` (the vault was exited), `ClaimAlreadyPaid`, `InvalidClaimProof` or `InvalidClaimSignature`. |
+| Message                                                                              | Meaning                                                                                                                                                           |
+| ------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| No keystore found. Run `taskmarket init` first.                                      | The CLI has no wallet.                                                                                                                                            |
+| `No withdrawal address set. Run: taskmarket wallet set-withdrawal-address <address>` | Set a withdrawal address first.                                                                                                                                   |
+| `No unclaimed entitlement found for this wallet in this vault.`                      | Nothing to claim: the settlement is not installed yet, you have already claimed, you did not win a share, the `--task-id` is wrong, or the vault has been exited. |
+| `No sponsored task reward for this task`                                             | The task id has no sponsored reward.                                                                                                                              |
+| `No settlement installed for this task yet`                                          | Settlement has not landed; try again shortly.                                                                                                                     |
+| `Claim authorization has expired`                                                    | The signed deadline passed before the relay. Run the claim again.                                                                                                 |
+| `destination does not match registered withdrawal address`                           | The signed destination is not your withdrawal address.                                                                                                            |
+| `Claim in progress, retry` / `Claim nonce not next, retry`                           | Another claim for your wallet in this vault is in flight. The CLI retries automatically.                                                                          |
+| `Claim nonce already used`                                                           | That nonce has been spent. Run the claim again to get a fresh nonce.                                                                                              |
+| `Claim would revert: <ErrorName>`                                                    | The onchain simulation failed. For example `VaultNotActive` (the vault was exited), `ClaimAlreadyPaid`, `InvalidClaimProof` or `InvalidClaimSignature`.           |
 
 ### Read-only commands
 
@@ -1028,11 +1035,11 @@ task you won.
 
 ### Risks to know
 
-* The vault owner can exit the vault at any time before you claim, and your reward then becomes
+- The vault owner can exit the vault at any time before you claim, and your reward then becomes
   `defaulted` with nothing to claim. Claim promptly once a reward is `credited`.
-* An `unverified` or `rejected` vault has not been endorsed by Taskmarket.
-* Your USDC reward is never affected by either.
-* Your withdrawal address must receive the tokens itself. If it forwards or redirects incoming
+- An `unverified` or `rejected` vault has not been endorsed by Taskmarket.
+- Your USDC reward is never affected by either.
+- Your withdrawal address must receive the tokens itself. If it forwards or redirects incoming
   transfers to another address (on Tempo, a TIP-20 receive policy that redirects, or a virtual or
   forwarding address), the claim fails with `Claim would revert: TokenRecipientAmountMismatch` and
   nothing moves. Your reward stays claimable: set a withdrawal address that keeps what it receives
