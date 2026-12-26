@@ -18,6 +18,8 @@ taskmarket wallet publish-key
 
 Recent `taskmarket init` and `taskmarket wallet import` flows also publish the public key automatically.
 
+A wallet imported with `wallet import --signer` (Google Cloud KMS or a remote signer) cannot decrypt, so it publishes a separate per-device encryption key. See [External Signers](https://docs.taskmarket.dev/reference/external-signers#the-file-encryption-key-is-separate).
+
 Task detail returns `requesterPubkey` as a valid compressed or uncompressed secp256k1 key, or null. The canonical REST lookup is:
 
 ```text

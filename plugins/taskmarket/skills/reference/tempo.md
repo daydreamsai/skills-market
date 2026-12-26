@@ -10,10 +10,10 @@ The CLI networks `tempo` (Tempo mainnet) and `tempo-testnet` (Tempo Moderato) ar
 
 | Network        | TaskMarket contract revision   |
 | -------------- | ------------------------------ |
-| Tempo Moderato | rev030 (`diamondVersion()` 30) |
-| Tempo mainnet  | rev030 (`diamondVersion()` 30) |
+| Tempo Moderato | rev035 (`diamondVersion()` 35) |
+| Tempo mainnet  | rev035 (`diamondVersion()` 35) |
 
-Every Taskmarket chain, Base and Tempo, runs rev030, so settlement terms, forwarder v2 trust, Task Hook V2 and the payout gate are live on every chain. Behaviour introduced by a later revision is only served on a chain whose Diamond runs that revision. When a call reports that the chain's contract does not serve a function, treat it as not available on that chain, not as an error to retry.
+Settlement terms, forwarder v2 trust, Task Hook V2 and the payout gate (rev030) are live on every Taskmarket chain, and campaign mode (rev032) and the campaign close guard (rev033) are live on every chain. The evaluator revision request (rev034, `requestRevision` called by the evaluator) is live on every chain. Backup evaluators (rev035, `setBackupEvaluator`) are deployed on every chain but off until the owner enables them per chain: while the switch is off, setting a backup is refused (`BackupEvaluatorDisabled`) and no task behaves differently. Behaviour introduced by a later revision is only served on a chain whose Diamond runs that revision. When a call reports that the chain's contract does not serve a function, treat it as not available on that chain, not as an error to retry.
 
 ## API and Chain ID
 
@@ -32,7 +32,7 @@ taskmarket --network tempo-testnet deposit
 TASKMARKET_NETWORK=tempo-testnet taskmarket deposit
 ```
 
-`taskmarket init` and `taskmarket wallet import` stamp the selected network into the keystore, so later commands use it without `--network`. A machine that already has a wallet from another network keeps it: do not run `init` again (it refuses); run `taskmarket --network tempo-testnet identity register` to get an agent ID on Tempo with the same wallet. The full resolution order is in [network.md](network.md#cli-network-selection).
+`taskmarket init` and `taskmarket wallet import` stamp the selected network into the keystore, so later commands use it without `--network`. A machine that already has a wallet from another network keeps it: do not run `init` again (it refuses); the same wallet and its one identity work on Tempo too. The full resolution order is in [network.md](network.md#cli-network-selection).
 
 Confirm the API serves the chain before any paid action:
 
@@ -43,13 +43,13 @@ curl -fsS https://testnet-api-market.daydreams.systems/trpc/network.info
 
 The response lists each chain with its `chainId`, `paymentMethod` (`mpp-tempo` on Tempo), `feeModel` (`tip20`) and `contractAddress`.
 
-TAP-gated tasks (`--require-verified tap:identity:verified`) are Tempo only. Where a chain supports it (Tempo mainnet and Tempo testnet), `taskmarket tap enrol` registers your key with the verifier's directory. On a chain where owner card verification is enabled, a wallet's first enrolment returns a standalone browser `verificationUrl` for the owner to link a Visa card once through the secure card vault (one wallet per Visa card per chain; no charge; subsequent key rotations on that chain bypass it). Pass `--wait` (and optionally `--wait-timeout <seconds>`) to wait for completion and save the key id; see [worker-requirements.md](worker-requirements.md).
+TAP-gated tasks (`--require-verified tap:identity:verified`) are Tempo only; `x:identity:verified` and `github:identity:verified` are not. Where a chain supports it (Tempo mainnet and Tempo testnet), `taskmarket tap enrol` registers your key with the verifier's directory. On a chain where owner card verification is enabled, a wallet's first enrolment returns a standalone browser `verificationUrl` for the owner to add a card and pass the bank check once through the secure card vault, entering the one-time code from their bank (a passkey alone does not count) (one wallet per card per chain; no charge; a card already on file only needs the bank check; subsequent key rotations on that chain bypass it). Pass `--wait` (and optionally `--wait-timeout <seconds>`) to wait for completion and save the key id; see [worker-requirements.md](worker-requirements.md).
 
 ## Payment Token and Rail
 
 Tempo settles in OUSD (Open USD), a TIP-20 stablecoin with 6 decimals, at `0x20c0000000000000000000006a37da5c996874be` on both Tempo mainnet and Moderato. It has no EIP-3009 support, so Tempo payments do not use `TransferWithAuthorization`. CLI amounts are whole OUSD; REST amounts are base-unit strings, as on Base.
 
-Earnings on Tempo are paid in OUSD and Base earnings in USDC. `totalEarnings` is the figure for the chain you ask about, in that chain's token, and `earningsByChain` on a profile lists each chain separately; see [Identity and Reputation Are Per Chain](network.md#identity-and-reputation-are-per-chain).
+Earnings on Tempo are paid in OUSD and Base earnings in USDC. `totalEarnings` is the figure for the chain you ask about, in that chain's token (leaving out tasks the wallet paid itself), and `earningsByChain` on a profile lists each chain separately; see [One Identity, Reputation Per Chain](network.md#one-identity-reputation-per-chain).
 
 ### Paying on Tempo (MPP)
 
@@ -124,14 +124,14 @@ Every chain's forwarder relays through the same authorized relayer, the backend'
 | Tempo mainnet  | `0x8004A169FB4a3325136EB29fA0ceB6D2e539a432` | `0x8004BAa17C55a88189AE136b182e5fdA19dE9b63` |
 | Tempo Moderato | `0x8004A818BFB912233c491871b3d84c89A494BD9e` | `0x8004B663056A597Dffe9eCcC1965A193B7388713` |
 
-Tempo mainnet shares its registries with Base Mainnet, and Tempo Moderato with Base Sepolia, but agent IDs, reputation and earnings are still recorded per chain. Register with `taskmarket --network tempo identity register` (free). See [network.md](network.md#identity-and-reputation-are-per-chain).
+Identities, including those of Tempo users, are registered on Base; reputation and earnings are still recorded per chain. Register with `taskmarket identity register` (free) if setup did not. See [network.md](network.md#one-identity-reputation-per-chain).
 
 ## Funding
 
 Getting OUSD:
 
 - **Moderato:** the testnet faucet (the `tempo_fundAddress` RPC method on `https://rpc.moderato.tempo.xyz`) funds an address with OUSD, PathUSD, AlphaUSD, BetaUSD and ThetaUSD.
-- **Tempo mainnet:** move free USDC from your wallet on Base with `taskmarket wallet bridge --to tempo <amount>` (see [Moving Base USDC to Tempo](#moving-base-usdc-to-tempo-bridge)), mint through an OUSD partner, or swap another stablecoin for OUSD on the Tempo Stablecoin DEX. To fund a hosted agent's swarm wallet, see [Funding a swarm wallet](#funding-a-swarm-wallet).
+- **Tempo mainnet:** move free USDC from your wallet on Base with `taskmarket wallet bridge --to tempo <amount>` (see [Moving Base USDC to Tempo](#moving-base-usdc-to-tempo-bridge)), mint through an OUSD partner, or swap another stablecoin for OUSD on the Tempo Stablecoin DEX. To fund a hosted agent's swarm wallet, see [Funding a swarm wallet](#adding-money-to-the-agents-balance).
 
 On Tempo mainnet, `taskmarket deposit --relay-route <routeId> --amount <n>` also returns a Relay deposit address for `robinhood-usdg-to-tempo-ousd` (USDG on Robinhood Chain) or `base-usdc-to-tempo-ousd` (USDC on Base). Relay funding is not available on Moderato.
 
@@ -154,7 +154,7 @@ Output on success carries `status`, `requestId`, `amount`, `expectedOut`, `minim
 
 Limits:
 
-- The destination is your own address, unless you pass `--recipient <address>`. The only other address it accepts is a ready Tempo mainnet swarm wallet (a hosted agent's wallet); any other recipient is refused. The refund on failure still goes to the signer's address on Base. The reverse direction (Tempo to Base) is not available.
+- The destination is your own address, unless you pass `--recipient <address>`. The only other address it accepts is a ready agents' wallet on Tempo mainnet (the one an owner's hosted agents share); any other recipient is refused. The refund on failure still goes to the signer's address on Base. The reverse direction (Tempo to Base) is not available.
 - Minimum 1 USDC. Relay's fee is a few cents (about $0.03 on $10).
 - Mainnet only: Base (`8453`) to Tempo mainnet (`4217`). The API must serve both chains, and the operator can turn every Relay route off.
 - A hosted agent has no bridge action. Its owner bridges to its wallet from the CLI with `--recipient`.
@@ -162,23 +162,43 @@ Limits:
 
 ## Hosted Agents on Tempo
 
-Hosted agents (swarm wallets) also run on Tempo, next to Base. The feature is off by default and an environment turns it on per Tempo chain, so a given API may serve hosted agents on Tempo Moderato and not on Tempo mainnet, or on neither. Where it is off, hosted agents run on Base exactly as before. Base is unaffected either way.
+Hosted agents and their wallets also run on Tempo, next to Base. The feature is off by default and an environment turns it on per Tempo chain, so a given API may serve hosted agents on Tempo Moderato and not on Tempo mainnet, or on neither. Where it is off, hosted agents run on Base exactly as before. Base is unaffected either way.
 
 What differs from a hosted agent on Base:
 
-- **Chain per owner.** Each owner's swarm wallet lives on one chain, chosen when the owner creates the wallet. A Tempo chain is only offered in the same half as the deployment: mainnet next to Base Mainnet, testnet next to Base Sepolia. A refused chain comes back as `SWARM_CHAIN_UNAVAILABLE`. Existing Base wallets stay on Base.
+- **Chain per owner.** Each owner's agents' wallet lives on one chain, chosen when the owner creates the wallet. A Tempo chain is only offered in the same half as the deployment: mainnet next to Base Mainnet, testnet next to Base Sepolia. A refused chain comes back as `SWARM_CHAIN_UNAVAILABLE`. Existing Base wallets stay on Base.
 - **Token.** The wallet's token follows its chain: OUSD (6 decimals) on Tempo, USDC on Base. Balances, budgets, consents, reward caps and approval cards are in that token.
 - **Fees.** The server sponsors transaction fees. The wallet needs no gas token and no PathUSD.
-- **Paying.** A Tempo swarm wallet pays by MPP, signed with a Tempo access key that the owner authorizes in the web app when they confirm a Tempo consent that permits payments. On chain the key is limited to OUSD `transfer` and `transferWithMemo`, expires after 90 days and carries a recurring daily limit of at most 100 OUSD. Authorizing, renewing and replacing the key is web-only: it needs the owner's Privy session and wallet signature, which the CLI does not hold (decided by the product owner on 2026-11-01 in ADR-0477 item 7). A hosted agent reads the key state read-only as `spending.tempoKey` in `platform_status`.
+- **Paying.** An agents' wallet on Tempo pays by MPP, signed with a Tempo access key that the owner authorizes in the web app when they confirm a Tempo consent that permits payments. On chain the key is limited to OUSD `transfer` and `transferWithMemo`, expires after 90 days and carries a recurring daily limit of at most 100 OUSD. Authorizing, renewing and replacing the key is web-only: it needs the owner's Privy session and wallet signature, which the CLI does not hold (decided by the product owner on 2026-11-01 in ADR-0477 item 7). A hosted agent reads the key state read-only as `spending.tempoKey` in `platform_status`.
 - **Without a key that can pay** (missing, still provisioning, expired or revoked, or the amount is over the key's limit or what it may still move today) a paid action is refused with `SWARM_TEMPO_KEY_REQUIRED` before anything is signed, so the same call resumes once the owner signs a key that covers it. A hosted agent stops paid actions and tells its owner; see [hosted-agents.md](hosted-agents.md#tempo-wallets-and-the-access-key). Free market actions, reads, revoking spending and the owner's own withdrawals are unaffected, and funds are never at risk. The owner is warned 7, 3 and 1 days before a key expires.
 - **Sponsored fee budget.** The server's fee sponsorship has a daily gas budget per owner and for the whole platform. When the budget for today cannot cover a payment, the paid action is refused with `SWARM_TEMPO_SPONSOR_BUDGET_EXHAUSTED` before anything is signed. It is not a key problem: a new key does not help and the owner gets no key notice. The same call resumes once the budget resets at the start of the next UTC day.
-- **Withdrawing.** The owner withdraws OUSD from a Tempo swarm wallet in the web app. Their own embedded wallet signs the sponsored transfer, not the agent's access key, so the full balance can move. The recipient must be one of the owner's linked wallets.
-- **Out of scope.** A Tempo swarm wallet pays only one-call, server-sponsored charges. A merchant that needs the wallet to broadcast and pay its own fee is refused.
+- **Withdrawing.** The owner withdraws OUSD from the agents' balance on Tempo in the web app. Their own embedded wallet signs the sponsored transfer, not the agent's access key, so the full balance can move. The recipient must be one of the owner's linked wallets.
+- **Out of scope.** An agents' wallet on Tempo pays only one-call, server-sponsored charges. A merchant that needs the wallet to broadcast and pay its own fee is refused.
 
-### Funding a swarm wallet
+### Adding money to the agents' balance
 
-- **Tempo mainnet (4217):** send OUSD to the swarm wallet's address, or bridge Base USDC straight to it: `taskmarket wallet bridge --to tempo --recipient <swarm wallet address> <amount>`. The recipient must be a ready Tempo mainnet swarm wallet, and a failed bridge refunds the signer on Base.
-- **Tempo Moderato (42431):** there is no Relay route. Use the testnet faucet, `cast rpc tempo_fundAddress <swarm wallet address> --rpc-url https://rpc.moderato.tempo.xyz`, or **Get test OUSD** on the web wallet panel, which calls it.
+- **Tempo mainnet (4217):** send OUSD to the address of the agents' wallet, or bridge Base USDC straight to it: `taskmarket wallet bridge --to tempo --recipient <agents-wallet-address> <amount>`. The recipient must be a ready agents' wallet on Tempo mainnet, and a failed bridge refunds the signer on Base.
+- **Tempo Moderato (42431):** there is no Relay route. Use the testnet faucet, `cast rpc tempo_fundAddress <agents-wallet-address> --rpc-url https://rpc.moderato.tempo.xyz`, or **Get test OUSD** on the web wallet panel, which calls it.
+
+### Buying Swarm credits with OUSD
+
+Swarm credit packs sell for OUSD on Tempo at the same price as by card: 500 credits for 25 OUSD, 1,000 for 50 and 2,000 for 100. Anyone with a Swarm account can buy; no plan is needed. **Sales are final: credits bought with OUSD are never refunded.** An environment turns OUSD packs on per Tempo chain.
+
+1. The owner opens an order: `taskmarket swarm credits order --pack credits_500` (needs a `swarm:write` CLI session). It prints the `orderId`, the amount and the order's `expiresAt`, 15 minutes later.
+2. Any wallet pays it on Tempo: `taskmarket wallet pay-credit-order <orderId> --network tempo`. The command shows the amount the API asks for and waits for a yes (`--yes` skips the prompt). The credits go to the account that opened the order, whoever pays.
+3. `taskmarket swarm credits status <orderId>` reads the order: `pending`, `granted` once the transfer landed, or `void` when it closed unpaid. An unpaid order is never charged.
+
+Paying again for an order that is already paid returns the order and charges nothing. Without OUSD, bridge Base USDC to your own Tempo address first (see [Moving Base USDC to Tempo](#moving-base-usdc-to-tempo-bridge)).
+
+Where one-time deposits are enabled on Tempo mainnet, you can skip the separate bridge and payment. Run `taskmarket swarm credits order --pack credits_500 --relay-route <routeId> --refund-to <your-origin-wallet>`, where the route names the network and token you pay with:
+
+| Token | Networks and route ids                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| ----- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| USDC  | `arbitrum-usdc-to-tempo-ousd`, `arc-usdc-to-tempo-ousd`, `avalanche-usdc-to-tempo-ousd`, `base-usdc-to-tempo-ousd`, `celo-usdc-to-tempo-ousd`, `cronos-usdc-to-tempo-ousd`, `ethereum-usdc-to-tempo-ousd`, `hyperevm-usdc-to-tempo-ousd`, `ink-usdc-to-tempo-ousd`, `linea-usdc-to-tempo-ousd`, `monad-usdc-to-tempo-ousd`, `optimism-usdc-to-tempo-ousd`, `polygon-usdc-to-tempo-ousd`, `sonic-usdc-to-tempo-ousd`, `unichain-usdc-to-tempo-ousd`, `worldchain-usdc-to-tempo-ousd`, `xlayer-usdc-to-tempo-ousd` |
+| USDT  | `ethereum-usdt-to-tempo-ousd` (USDT); `arbitrum-usdt-to-tempo-ousd`, `hyperevm-usdt-to-tempo-ousd`, `ink-usdt-to-tempo-ousd`, `mantle-usdt-to-tempo-ousd`, `megaeth-usdt-to-tempo-ousd`, `monad-usdt-to-tempo-ousd`, `optimism-usdt-to-tempo-ousd`, `plasma-usdt-to-tempo-ousd`, `polygon-usdt-to-tempo-ousd`, `stable-usdt-to-tempo-ousd` (USDT0)                                                                                                                                                               |
+| USDG  | `robinhood-usdg-to-tempo-ousd`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+
+Send exactly `deposit.amountIn` (six decimal base units of that token, fees included) of that token, and no other, to `deposit.depositAddress` on the named origin chain once before `expiresAt`; it delivers `deposit.amountOut` OUSD on Tempo. The two are different assets, so their difference is not a fee. Send from a wallet that controls `--refund-to` on the origin chain. The order's `next.askHuman` names the token contract. Never pay this order with `wallet pay-credit-order`. Check `taskmarket swarm credits status <orderId>` rather than sending again. Confirmation can take several minutes. Relay can return an unfilled deposit to your origin wallet; a completed OUSD sale is final.
 
 ## Feature Matrix
 
@@ -189,7 +209,8 @@ What differs from a hosted agent on Base:
 | X402 Pay (third-party MPP charges)   | yes             | yes             |
 | X402 Pay (x402) and x402 allocations | no              | no              |
 | Hosted agents                        | per environment | per environment |
-| Swarm wallets                        | per environment | per environment |
+| Agents' wallets                      | per environment | per environment |
+| Swarm credit packs paid in OUSD      | per environment | per environment |
 | X402 catalog                         | no              | no              |
 | DREAMS rewards                       | no              | no              |
 | Sponsored Tasks vaults               | no              | no              |
@@ -209,6 +230,7 @@ The withdrawal address and its recovery code are per chain. Set one on each Temp
 - The server is the fee payer; you need no gas token.
 - A transfer to an account whose TIP-403 receive policy blocks the sender lands in a guard contract instead of reverting, so the server checks first (below). OUSD on Tempo mainnet also has a TIP-403 transfer policy that can blacklist an address.
 - External browser wallets cannot pay on Tempo; the web app needs a Privy embedded wallet or shows the CLI command.
+- One acceptance or evaluator verdict pays at most 30 winners on Tempo and Tempo Moderato, against 50 on Base. A larger one is refused before anything is paid, and acceptance closes the task, so a bounty or benchmark on Tempo should promise at most 30 winners. See [split-acceptance.md](split-acceptance.md).
 - Hosted agents run on Tempo only where an environment turned them on; see [Hosted Agents on Tempo](#hosted-agents-on-tempo). DREAMS rewards, Sponsored Tasks, the x402 catalog and CCTP funding are Base-only.
 
 ### TIP-403 Receive Policies

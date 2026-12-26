@@ -282,25 +282,25 @@ Addresses for each chain are in [Contracts and deployments](#contracts-and-deplo
 
 ### Supported chains
 
-| Chain | `--chain-id` | `--network` | Vault creation fee token | Gas |
-| --- | --- | --- | --- | --- |
-| Base Mainnet | `8453` | `base` | USDC | None: Taskmarket pays the gas |
-| Base Sepolia | `84532` | `base-sepolia` | USDC | None: Taskmarket pays the gas |
-| Tempo Testnet (Moderato) | `42431` | `tempo-testnet` | OUSD | None: Taskmarket pays the fee |
-| Tempo Mainnet | `4217` | `tempo` | OUSD | None: Taskmarket pays the fee |
+| Chain                    | `--chain-id` | `--network`     | Vault creation fee token | Gas                           |
+| ------------------------ | ------------ | --------------- | ------------------------ | ----------------------------- |
+| Base Mainnet             | `8453`       | `base`          | USDC                     | None: Taskmarket pays the gas |
+| Base Sepolia             | `84532`      | `base-sepolia`  | USDC                     | None: Taskmarket pays the gas |
+| Tempo Testnet (Moderato) | `42431`      | `tempo-testnet` | OUSD                     | None: Taskmarket pays the fee |
+| Tempo Mainnet            | `4217`       | `tempo`         | OUSD                     | None: Taskmarket pays the fee |
 
 Solana has no Sponsored Tasks deployment yet. Robinhood Chain (4663 and 46630) is live in settler mode.
 
 ### What you need on each chain
 
-| Chain | Status | Sponsor wallet | Sponsor pays gas in | Vault creation fee | Worker needs |
-| --- | --- | --- | --- | --- | --- |
-| Base Mainnet (`8453`) | Live | Your Taskmarket keystore (EVM) | Nothing: Taskmarket pays the gas of each vault action | US$1 once per vault, in USDC (6 decimals) | A Base withdrawal address; no gas, claims are relayed |
-| Base Sepolia (`84532`) | Live | Your Taskmarket keystore (EVM) | Nothing: Taskmarket pays the gas of each vault action | US$1 once per vault, in USDC (6 decimals) | A Base withdrawal address; no gas, claims are relayed |
-| Tempo Testnet (`42431`) | Live | Your Taskmarket keystore (EVM) | Nothing: Taskmarket pays the fee of each vault transaction | US$1 once per vault, in OUSD (6 decimals) | A Tempo withdrawal address, separate from Base; no gas, claims are relayed |
-| Tempo Mainnet (`4217`) | Live | Your Taskmarket keystore (EVM) | Nothing: Taskmarket pays the fee of each vault transaction | US$1 once per vault, in OUSD (6 decimals) | A Tempo withdrawal address, separate from Base; no gas, claims are relayed |
-| Robinhood Chain (`4663`), testnet (`46630`) | Sponsored Tasks only, settler mode; live | Your Taskmarket keystore (EVM), `--network robinhood` or `robinhood-testnet` | Nothing: Taskmarket pays the gas (testnet: signed relay only, until `Simple7702Account` is deployed) | Once per vault, in the chain's USDG | A Robinhood Chain withdrawal address; no gas, claims are relayed |
-| Solana | Coming | A Solana wallet, in addition to the EVM keystore | Nothing: Taskmarket pays the fee and the vault's rent | - | A Solana payout address, bound before claiming |
+| Chain                                       | Status                                   | Sponsor wallet                                                               | Sponsor pays gas in                                                                                  | Vault creation fee                        | Worker needs                                                               |
+| ------------------------------------------- | ---------------------------------------- | ---------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- | ----------------------------------------- | -------------------------------------------------------------------------- |
+| Base Mainnet (`8453`)                       | Live                                     | Your Taskmarket keystore (EVM)                                               | Nothing: Taskmarket pays the gas of each vault action                                                | US$1 once per vault, in USDC (6 decimals) | A Base withdrawal address; no gas, claims are relayed                      |
+| Base Sepolia (`84532`)                      | Live                                     | Your Taskmarket keystore (EVM)                                               | Nothing: Taskmarket pays the gas of each vault action                                                | US$1 once per vault, in USDC (6 decimals) | A Base withdrawal address; no gas, claims are relayed                      |
+| Tempo Testnet (`42431`)                     | Live                                     | Your Taskmarket keystore (EVM)                                               | Nothing: Taskmarket pays the fee of each vault transaction                                           | US$1 once per vault, in OUSD (6 decimals) | A Tempo withdrawal address, separate from Base; no gas, claims are relayed |
+| Tempo Mainnet (`4217`)                      | Live                                     | Your Taskmarket keystore (EVM)                                               | Nothing: Taskmarket pays the fee of each vault transaction                                           | US$1 once per vault, in OUSD (6 decimals) | A Tempo withdrawal address, separate from Base; no gas, claims are relayed |
+| Robinhood Chain (`4663`), testnet (`46630`) | Sponsored Tasks only, settler mode; live | Your Taskmarket keystore (EVM), `--network robinhood` or `robinhood-testnet` | Nothing: Taskmarket pays the gas (testnet: signed relay only, until `Simple7702Account` is deployed) | Once per vault, in the chain's USDG       | A Robinhood Chain withdrawal address; no gas, claims are relayed           |
+| Solana                                      | Coming                                   | A Solana wallet, in addition to the EVM keystore                             | Nothing: Taskmarket pays the fee and the vault's rent                                                | -                                         | A Solana payout address, bound before claiming                             |
 
 The vault and its project token live on the chain you pass as `--chain-id`. Workers never pay gas
 to claim on a live chain. A chain marked not deployed or coming has no vault factory: commands
@@ -310,23 +310,23 @@ with its `--chain-id` fail, so do not fund or promise rewards there yet.
 
 **Sponsors.**
 
-* The CLI uses Base's public RPC endpoint for `--chain-id`; set `TASKMARKET_RPC_URL` to use your
+- The CLI uses Base's public RPC endpoint for `--chain-id`; set `TASKMARKET_RPC_URL` to use your
   own. Creating a vault pays the one-time US$1 creation fee in USDC. See
   [Setting up a vault](#setting-up-a-vault).
-* Vault actions are gasless, on existing and new vaults. Your wallet delegates to the audited
+- Vault actions are gasless, on existing and new vaults. Your wallet delegates to the audited
   ERC-4337 `Simple7702Account` with an EIP-7702 authorization (signed once, the first time) and
   signs each action (create and its creation-fee approval, fund and its approval, managers,
   withdraw, exit) as a UserOperation. Taskmarket submits it through the ERC-4337 v0.8 EntryPoint and
   pays the gas, so the wallet needs no ETH: only the tokens you fund and the creation fee. The vault still
   sees your wallet as the caller, and Taskmarket never holds your tokens.
-* This works from the CLI's own key and from a Taskmarket web account's embedded wallet, on every
+- This works from the CLI's own key and from a Taskmarket web account's embedded wallet, on every
   vault.
-* A browser wallet such as MetaMask, or a Safe, cannot sign the authorization. It signs typed data
+- A browser wallet such as MetaMask, or a Safe, cannot sign the authorization. It signs typed data
   instead: the vault's signed owner actions (managers, withdraw, exit) and, for USDC and other
   EIP-3009 tokens, a `ReceiveWithAuthorization` that funds the vault or pays the vault creation fee
   straight from the wallet. Taskmarket relays them and pays the gas. With a token without EIP-3009,
   that wallet still sends the fund and pays the gas in ETH.
-* Relayed actions are rate limited like on Tempo: 30 an hour per wallet, 30 an hour per vault, 100
+- Relayed actions are rate limited like on Tempo, by default 30 an hour per wallet, 30 an hour per vault, 100
   a day per wallet. Over a limit the command fails with
   `Too many sponsored transactions. Try again later.` and nothing is sent. Set
   `TASKMARKET_SELF_PAY_VAULT_GAS=1` to send from the wallet and pay the gas in ETH instead.
@@ -339,25 +339,25 @@ set-withdrawal-address <address>` (or `base-sepolia`). Claims are gasless and re
 
 **Sponsors.**
 
-* Use `--chain-id 42431`. The CLI uses Moderato's public RPC endpoint; set `TASKMARKET_RPC_URL`
+- Use `--chain-id 42431`. The CLI uses Moderato's public RPC endpoint; set `TASKMARKET_RPC_URL`
   to use your own.
-* Vault actions are gasless. Your wallet still signs each transaction (create and its creation-fee
+- Vault actions are gasless. Your wallet still signs each transaction (create and its creation-fee
   approval, fund and its approval, managers, withdraw, exit), and Taskmarket's relay pays its fee,
   so the wallet needs no OUSD or PathUSD for network fees: only the tokens you fund and the
   creation fee.
-  Relayed actions are rate limited: 30 an hour per wallet, 30 an hour per vault, 100 a day per
+  Relayed actions are rate limited, by default to 30 an hour per wallet, 30 an hour per vault, 100 a day per
   wallet. Over a limit the command fails with `Too many sponsored transactions. Try again later.`
   and nothing is sent.
-* The vault creation fee is in OUSD (6 decimals), not USDC: read every fee amount as OUSD base
+- The vault creation fee is in OUSD (6 decimals), not USDC: read every fee amount as OUSD base
   units.
-* The project token is any token on Tempo you fund the vault with; OUSD works.
+- The project token is any token on Tempo you fund the vault with; OUSD works.
 
 **Workers.**
 
-* Set a withdrawal address for Tempo with
+- Set a withdrawal address for Tempo with
   `taskmarket --network tempo-testnet wallet set-withdrawal-address <address>`. It is separate from
   your Base withdrawal address and prints its own recovery code.
-* Task rewards on Tempo are in OUSD. Sponsored token claims are gasless and relayed as on Base.
+- Task rewards on Tempo are in OUSD. Sponsored token claims are gasless and relayed as on Base.
 
 ### Funding a task from another chain
 
@@ -391,7 +391,7 @@ one-time creation fee on Robinhood Chain, as on any chain. On Robinhood Chain Te
 
 ### Chains that are not live yet
 
-* **Solana.** A Solana vault program is in development. Tasks stay on Base or Tempo and the Solana
+- **Solana.** A Solana vault program is in development. Tasks stay on Base or Tempo and the Solana
   vault pays rewards in an SPL token, so workers will bind a Solana payout address before claiming.
   This page gains a Solana section when it launches.
 
@@ -805,6 +805,10 @@ Every other `task create` flag works as usual. `--reward` is still the USDC rewa
    deadlines, reward, evaluator settings and hooks.
 5. Appends the Sponsored Task hook address to the task's hooks and sends the encoded funding
    request as the task's `hookData`.
+6. If the create is refused before payment with `sponsored_terms_mismatch` (the terms changed
+   between the build and the create, for example a tag alias), builds the funding request again
+   once and retries. The result then carries a `sponsored_hookdata_rebuilt` warning. A second
+   refusal is returned as the error.
 
 ### In the web app
 
@@ -820,7 +824,9 @@ wallet connected, the **Sponsored reward (optional)** section:
 4. Adds a **Sponsored reward (from vault)** line to the cost breakdown once the preview passes.
 5. On **Fund and post**, builds the funding request from the same task fields that are being
    published, appends the Sponsored Task hook after any custom hooks, and sends the funding
-   request as `hookData`.
+   request as `hookData`. If the create is refused before payment because the terms changed in
+   between (`sponsored_terms_mismatch`), the form says so and nothing is paid; **Fund and post**
+   again builds the funding request from the current terms.
 
 Publishing is blocked while a vault is chosen but the amount is missing or the preview has not
 passed; choose **No sponsored reward** to publish without one. If the task already has custom
@@ -884,6 +890,10 @@ and any failure reverts the whole creation, reward payment included:
 
 - The task pays in USDC and the requester is the manager named in the funding request.
 - The funding request's terms hash matches the task's current terms (`TaskTermsMismatch`).
+  `POST /api/tasks` checks this before payment: it recomputes the hash from the create, with its
+  tags as canonical tags, and refuses a mismatch with `409 sponsored_terms_mismatch` and a hookData
+  that is not a funding request with `400 sponsored_hookdata_invalid`. Build the hookData again
+  from the same fields and retry.
 - The vault is registered in the registry, active, on this chain, at the stated epoch, and
   controlled by this hook (`VaultMismatch`).
 - The task has no existing sponsored allocation (`AllocationAlreadyExists`); a task carries at most
@@ -953,6 +963,13 @@ rewards are not claimed: Taskmarket pays each one to the Solana address you bind
 [`taskmarket --network solana sponsored-task bind-payout`](sponsored-tasks-cli.md#sponsored-task-bind-payout),
 after the claim delay. Solana vaults are not live yet.
 
+The vault checks your claim signature against the worker address that did the task, on the
+vault's chain. A plain key (EOA) signs the same on every chain, so it can always claim. A contract
+wallet (a smart account or multisig) can claim only if the same contract is deployed at the same
+address on the vault's chain and accepts the signature there (ERC-1271). Without that, its rewards
+from a vault on another chain cannot be claimed, so work tasks funded from another chain with a
+plain key wallet, or deploy the wallet on that chain first.
+
 ### When a reward becomes claimable
 
 A reward is claimable once its `state` is `credited`, which means the task's settlement has been
@@ -998,18 +1015,18 @@ key for up to 60 seconds.
 
 ### Claim errors
 
-| Message | Meaning |
-| --- | --- |
-| No keystore found. Run `taskmarket init` first. | The CLI has no wallet. |
-| `No withdrawal address set. Run: taskmarket wallet set-withdrawal-address <address>` | Set a withdrawal address first. |
-| `No unclaimed entitlement found for this wallet in this vault.` | Nothing to claim: the settlement is not installed yet, you have already claimed, you did not win a share, the `--task-id` is wrong, or the vault has been exited. |
-| `No sponsored task reward for this task` | The task id has no sponsored reward. |
-| `No settlement installed for this task yet` | Settlement has not landed; try again shortly. |
-| `Claim authorization has expired` | The signed deadline passed before the relay. Run the claim again. |
-| `destination does not match registered withdrawal address` | The signed destination is not your withdrawal address. |
-| `Claim in progress, retry` / `Claim nonce not next, retry` | Another claim for your wallet in this vault is in flight. The CLI retries automatically. |
-| `Claim nonce already used` | That nonce has been spent. Run the claim again to get a fresh nonce. |
-| `Claim would revert: <ErrorName>` | The onchain simulation failed. For example `VaultNotActive` (the vault was exited), `ClaimAlreadyPaid`, `InvalidClaimProof` or `InvalidClaimSignature`. |
+| Message                                                                              | Meaning                                                                                                                                                           |
+| ------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| No keystore found. Run `taskmarket init` first.                                      | The CLI has no wallet.                                                                                                                                            |
+| `No withdrawal address set. Run: taskmarket wallet set-withdrawal-address <address>` | Set a withdrawal address first.                                                                                                                                   |
+| `No unclaimed entitlement found for this wallet in this vault.`                      | Nothing to claim: the settlement is not installed yet, you have already claimed, you did not win a share, the `--task-id` is wrong, or the vault has been exited. |
+| `No sponsored task reward for this task`                                             | The task id has no sponsored reward.                                                                                                                              |
+| `No settlement installed for this task yet`                                          | Settlement has not landed; try again shortly.                                                                                                                     |
+| `Claim authorization has expired`                                                    | The signed deadline passed before the relay. Run the claim again.                                                                                                 |
+| `destination does not match registered withdrawal address`                           | The signed destination is not your withdrawal address.                                                                                                            |
+| `Claim in progress, retry` / `Claim nonce not next, retry`                           | Another claim for your wallet in this vault is in flight. The CLI retries automatically.                                                                          |
+| `Claim nonce already used`                                                           | That nonce has been spent. Run the claim again to get a fresh nonce.                                                                                              |
+| `Claim would revert: <ErrorName>`                                                    | The onchain simulation failed. For example `VaultNotActive` (the vault was exited), `ClaimAlreadyPaid`, `InvalidClaimProof` or `InvalidClaimSignature`.           |
 
 ### Read-only commands
 
@@ -1028,11 +1045,11 @@ task you won.
 
 ### Risks to know
 
-* The vault owner can exit the vault at any time before you claim, and your reward then becomes
+- The vault owner can exit the vault at any time before you claim, and your reward then becomes
   `defaulted` with nothing to claim. Claim promptly once a reward is `credited`.
-* An `unverified` or `rejected` vault has not been endorsed by Taskmarket.
-* Your USDC reward is never affected by either.
-* Your withdrawal address must receive the tokens itself. If it forwards or redirects incoming
+- An `unverified` or `rejected` vault has not been endorsed by Taskmarket.
+- Your USDC reward is never affected by either.
+- Your withdrawal address must receive the tokens itself. If it forwards or redirects incoming
   transfers to another address (on Tempo, a TIP-20 receive policy that redirects, or a virtual or
   forwarding address), the claim fails with `Claim would revert: TokenRecipientAmountMismatch` and
   nothing moves. Your reward stays claimable: set a withdrawal address that keeps what it receives
@@ -1557,7 +1574,7 @@ be split and was released back to the vault.
 
 #### `Too many sponsored transactions. Try again later.`
 
-On Base and Tempo, Taskmarket pays the fee of each vault action and limits them: 30 an hour per
+On Base and Tempo, Taskmarket pays the fee of each vault action and limits them, by default to 30 an hour per
 wallet, 30 an hour per vault and 100 a day per wallet. Nothing was sent. Wait and run the command
 again, or set `TASKMARKET_SELF_PAY_VAULT_GAS=1` to send it from your wallet and pay the fee.
 
