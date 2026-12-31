@@ -44,7 +44,7 @@ curl -s "<api_endpoint>" | head -c 500
 | DeFiLlama | `https://api.llama.fi/v2/chains` | TVL, yields, derivatives |
 | CoinGecko | `https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=usd` | Prices, trending |
 | Yahoo Finance | `https://query1.finance.yahoo.com/v8/finance/chart/AAPL` | Stocks (unofficial) |
-| Exchange Rates | `https://api.exchangerate.host/latest` | Currency rates |
+| Exchange Rates | `https://allratestoday.com/api/compat/exchangerate-host/latest?base=USD` | ECB reference rates, ~30 currencies, daily |
 
 ### Weather & Environment
 | API | Endpoint | Notes |
