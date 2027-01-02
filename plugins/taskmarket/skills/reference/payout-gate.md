@@ -59,7 +59,7 @@ taskmarket task create --mode claim --reward 50 --duration 72 \
 - The target must carry the payout gate with no gating task yet, must not be Accepted, Expired or Cancelled, and must have the same requester as the new task. You must also hold a role on each target: its requester, or a project operator holding the project role on it. This stops an operator granted in one project from taking the one link slot of another of the owner's gated tasks, and a stranger's task can never open your gate. The CLI checks the requester case before paying; the gate enforces the full rule on chain. Gates deployed before rev031 check only the requester of record, and tasks that carry one keep that rule.
 - `--gates` cannot be combined with `--gated-by` or `--gate-deadline`: the gating task holds nothing itself.
 - The result carries `gates`, the list of task ids it gates.
-- `--gates` is repeatable (or comma-separated), up to 16 tasks (`MAX_GATES_PER_TASK`); a task listed twice is an error. One review task can gate several bounties at once, as the `bughunt` workflow does:
+- `--gates` is repeatable (or comma-separated), up to 16 tasks (`MAX_GATES_PER_TASK`); a task listed twice is an error. One review task can gate several bounties at once, as the `official:bug-hunt` workflow template does:
 
 ```bash
 # One bounty per surface, each gated and not yet linked
@@ -157,7 +157,7 @@ A task can carry both a payout gate and a [sponsored reward](sponsored-tasks.md)
 
 Because the gate reads another task's settlement record, any task can gate any other on the same chain, and gates chain: a summary task can gate a review task that gates a bounty. Each gate has its own deadline, so every payout in the chain has a time after which it opens regardless.
 
-In a workflow, a step's `task.payoutGate: { gatedBy: "<step id>", deadlineHours? }` gates that step's payout on another step's task. The runner creates the gated tasks first and then the `gatedBy` task in gating mode, so that one task gates every bounty it names. The `audit` preset (a bounty with a review beside it, then a summary) and the `bughunt` preset (one bounty per surface with one review beside them, then a summary) gate their bounties on the review step. In a workflow, an entrant of a gated task may not claim or submit to the review that gates it, and the review's reviewer may not enter a task it gates; a verifier panel ignores the vote of a listed wallet that entered ("Entrants May Not Review" in workflows.md). Load [workflows.md](workflows.md).
+In a workflow, a step's `task.payoutGate: { gatedBy: "<step id>", deadlineHours? }` gates that step's payout on another step's task. The runner creates the gated tasks first and then the `gatedBy` task in gating mode, so that one task gates every bounty it names. The `official:security-audit` template (a bounty, then a review of it, then a summary) and the `official:bug-hunt` template (one bounty per surface with one review of them all, then a summary) gate their bounties on the review step. In a workflow, an entrant of a gated task may not claim or submit to the review that gates it, and the review's reviewer may not enter a task it gates; a verifier panel ignores the vote of a listed wallet that entered ("Entrants May Not Review" in workflows.md). Load [workflows.md](workflows.md).
 
 ## In The Web App
 

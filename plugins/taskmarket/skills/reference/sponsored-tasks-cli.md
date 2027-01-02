@@ -43,7 +43,7 @@ not delegated yet) and a zero-fee ERC-4337 UserOperation, and
 `POST /api/sponsored-task-vaults/relay-7702` submits it through the v0.8 EntryPoint and pays the
 gas. Either way the output carries `feePayer`, the Taskmarket wallet that paid. The relay
 takes only vault actions (create and its creation-fee approval, fund and its approval, managers,
-withdraw, exit) and limits them to 30 an hour per wallet, 30 an hour per vault and 100 a day per
+withdraw, exit) and limits them, by default, to 30 an hour per wallet, 30 an hour per vault and 100 a day per
 wallet; over a limit it answers `Too many sponsored transactions. Try again later.` (HTTP 429,
 `sponsorship_rate_limited`) and nothing is sent. An unknown `--chain-id` stops with
 `Unknown chain '<value>'. --chain-id takes a network name or chain id: <list>`, and a Solana chain
@@ -72,7 +72,11 @@ Solana wallet signs its own transaction with Taskmarket's relayer named as fee p
 the token it moves, never SOL. Output then has `signature` (the transaction id), `feePayer` (the
 relayer) and `confirmed` (`false` when it had not confirmed within a minute; look the signature
 up before retrying). A request over a rate limit fails with `sponsorship_rate_limited` and sends
-nothing.
+nothing. The program your wallet signs for comes from the chain registry for the cluster (or
+`TASKMARKET_SOLANA_SPONSORED_TASKS_PROGRAM_ID`), never from the relay's answer, and a relay answer
+for a cluster other than the one selected is refused before anything is signed. Until the program
+is deployed on a cluster, `create`, `fund` and `exit` fail with
+`The Sponsored Tasks program is not deployed on <chain> (chain <id>) yet`.
 
 All amounts below are base units unless stated otherwise.
 
@@ -463,28 +467,28 @@ decimal strings in base units.
 
 ### Endpoint summary
 
-| Route                                                               | Purpose                                                                |
-| ------------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| `GET /api/sponsored-task-vaults`                                    | List vaults (approved only by default).                                |
-| `GET /api/sponsored-task-vaults/<vaultId>`                          | One vault by id, whatever its curation status.                         |
-| `GET /api/sponsored-task-vaults/<vaultId>/balance`                  | Funded, available and reserved balances.                               |
-| `GET /api/sponsored-task-vaults/<vaultId>/managers`                 | The vault's managers.                                                  |
-| `GET /api/sponsored-task-vaults/managed/<managerAddress>`           | The active vaults an address actively manages, with its remaining cap. |
-| `GET /api/sponsored-task-vaults/<vaultId>/preview-funding`          | Whether a prospective funding would succeed.                           |
-| `POST /api/sponsored-task-vaults/<vaultId>/build-funding-hook-data` | The hook address and `hookData` for a prospective task.                |
-| `POST /api/sponsored-task-vaults/build-funding-hook-data`           | The same, for a vault named by its chain and address.                  |
-| `GET /api/sponsored-task-vaults/<vaultId>/settlements`              | Every settlement the vault has installed, newest first.                |
-| `GET /api/sponsored-task-rewards/workers/<workerAddress>`           | A worker's rewards in every vault, with state and claim status.        |
-| `GET /api/sponsored-task-vaults/<vaultId>/entitlements`             | A worker's unclaimed entitlements, with proofs.                        |
-| `GET /api/sponsored-task-vaults/<vaultId>/claim-nonce`              | A worker's next claim nonce.                                           |
-| `POST /api/sponsored-task-vaults/<vaultId>/claim`                   | Relay a signed, gasless claim.                                         |
-| `POST /api/sponsored-task-vaults/relay`                             | Relay a vault owner's fee-sponsored Tempo transaction, gasless.        |
+| Route                                                               | Purpose                                                                                   |
+| ------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| `GET /api/sponsored-task-vaults`                                    | List vaults (approved only by default).                                                   |
+| `GET /api/sponsored-task-vaults/<vaultId>`                          | One vault by id, whatever its curation status.                                            |
+| `GET /api/sponsored-task-vaults/<vaultId>/balance`                  | Funded, available and reserved balances.                                                  |
+| `GET /api/sponsored-task-vaults/<vaultId>/managers`                 | The vault's managers.                                                                     |
+| `GET /api/sponsored-task-vaults/managed/<managerAddress>`           | The active vaults an address actively manages, with its remaining cap.                    |
+| `GET /api/sponsored-task-vaults/<vaultId>/preview-funding`          | Whether a prospective funding would succeed.                                              |
+| `POST /api/sponsored-task-vaults/<vaultId>/build-funding-hook-data` | The hook address and `hookData` for a prospective task.                                   |
+| `POST /api/sponsored-task-vaults/build-funding-hook-data`           | The same, for a vault named by its chain and address.                                     |
+| `GET /api/sponsored-task-vaults/<vaultId>/settlements`              | Every settlement the vault has installed, newest first.                                   |
+| `GET /api/sponsored-task-rewards/workers/<workerAddress>`           | A worker's rewards in every vault, with state and claim status.                           |
+| `GET /api/sponsored-task-vaults/<vaultId>/entitlements`             | A worker's unclaimed entitlements, with proofs.                                           |
+| `GET /api/sponsored-task-vaults/<vaultId>/claim-nonce`              | A worker's next claim nonce.                                                              |
+| `POST /api/sponsored-task-vaults/<vaultId>/claim`                   | Relay a signed, gasless claim.                                                            |
+| `POST /api/sponsored-task-vaults/relay`                             | Relay a vault owner's fee-sponsored Tempo transaction, gasless.                           |
 | `POST /api/sponsored-task-vaults/relay-7702`                        | Relay a vault UserOperation from an EIP-7702 delegated wallet on Base or Robinhood Chain. |
-| `POST /api/sponsored-task-vaults/relay-signed`                      | Relay a signed vault call on Base or Robinhood Chain (owner or EIP-3009 signed). |
-| `POST /api/sponsored-task-vaults/<vaultId>/review-request`          | Ask curators to review the vault (owner-signed).                       |
-| `sponsoredTaskVaults.byToken` (tRPC)                                | Approved vaults for one token.                                         |
-| `sponsoredTaskVaults.settlement.get` (tRPC)                         | A task's installed settlement.                                         |
-| `sponsoredTaskVaults.claimable` (tRPC)                              | A worker's in-flight claims.                                           |
+| `POST /api/sponsored-task-vaults/relay-signed`                      | Relay a signed vault call on Base or Robinhood Chain (owner or EIP-3009 signed).          |
+| `POST /api/sponsored-task-vaults/<vaultId>/review-request`          | Ask curators to review the vault (owner-signed).                                          |
+| `sponsoredTaskVaults.byToken` (tRPC)                                | Approved vaults for one token.                                                            |
+| `sponsoredTaskVaults.settlement.get` (tRPC)                         | A task's installed settlement.                                                            |
+| `sponsoredTaskVaults.claimable` (tRPC)                              | A worker's in-flight claims.                                                              |
 
 Balances, managers and settlements come from Taskmarket's indexer, so they trail the chain
 slightly. The funding preview, entitlements and claim nonce read the chain directly.
@@ -526,12 +530,12 @@ request was made, or `null` when there is none.
 
 `GET /api/sponsored-task-vaults?limit=50&cursor=<cursor>&includeUnverified=true`
 
-| Query parameter     | Default | Meaning                                                                     |
-| ------------------- | ------- | --------------------------------------------------------------------------- |
-| `limit`             | `50`    | Page size, 1 to 100.                                                        |
-| `cursor`            | none    | The `nextCursor` from the previous page.                                    |
-| `includeUnverified` | `false` | Include `unverified` and `rejected` vaults.                                 |
-| `reviewRequested`   | `false` | Only vaults with an open review request, whatever their status (tRPC only). |
+| Query parameter     | Default | Meaning                                                                               |
+| ------------------- | ------- | ------------------------------------------------------------------------------------- |
+| `limit`             | `50`    | Page size, 1 to 100.                                                                  |
+| `cursor`            | none    | The `nextCursor` from the previous page.                                              |
+| `includeUnverified` | `false` | Include `unverified` and `rejected` vaults.                                           |
+| `reviewRequested`   | `false` | Only vaults with an open review request, whatever their status (tRPC only).           |
 | `owner`             | none    | Only vaults this address owns (`0x...`, or base58 for Solana), whatever their status. |
 
 ```json
@@ -644,7 +648,10 @@ sponsored task costs no fee, so none of them is about fees. Their meanings are i
 `POST /api/sponsored-task-vaults/<vaultId>/build-funding-hook-data`
 
 The request carries the task fields that feed the hook's terms hash. They must match the task you
-then create, or creation reverts with `TaskTermsMismatch`.
+then create. `POST /api/tasks` recomputes the hash before payment and refuses a mismatch with
+`409 sponsored_terms_mismatch` (nothing is charged): build the hookData again from the same fields
+and retry. The hash can also change without any field changing, when a tag alias, the platform fee
+or the chain's default hooks change between the build and the create.
 
 ```json
 {

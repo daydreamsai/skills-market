@@ -27,7 +27,9 @@ streaming request bodies are not supported.
 
 An external 402 response is untrusted. Before the wallet signs, the CLI checks the resource URL,
 origin, path, method, protocol version, scheme, network, token contract, recipient, amount, and
-authorization lifetime. Redirects are disabled. Unattended requests also reject private, loopback,
+authorization lifetime. Redirects are disabled. A payment addressed to Taskmarket itself is refused
+when any service other than Taskmarket's own API asks for it, whatever your policy or your answer at
+the prompt says: see [Payments to Taskmarket](#payments-to-taskmarket). Unattended requests also reject private, loopback,
 and link-local destinations unless their matching policy rule explicitly allows private networking.
 
 The policy protects agents using this CLI installation. It is not an onchain wallet limit and does
@@ -48,6 +50,20 @@ confirmation -- an agent driving this CLI cannot author or activate its own unat
 authorization, even if it has been compromised. Treat `~/.taskmarket/x402-policy.json` as a
 security-sensitive file: only write unattended rules yourself, at a terminal, after reading exactly
 what origin and spend caps you are granting.
+
+### Payments to Taskmarket
+
+Only the Taskmarket API your CLI is configured for may ask for a payment to Taskmarket: the one
+`TASKMARKET_API_URL` or your selected network names, or either of Taskmarket's own APIs when neither
+is set. When another
+service's 402 names one of Taskmarket's own payment addresses, on any network, or on Tempo names a
+Taskmarket API as its `realm`, the CLI refuses the whole challenge with `payee_refused`. Nothing is
+signed or paid, and no policy rule, allocation or confirmation changes that.
+
+The CLI knows these addresses from its own release and also reads them from the API that serves each
+network the 402 offers. You need no selected network for that, and a selected one doesn't change it;
+`TASKMARKET_API_URL` does. If the API does not answer, the built-in list decides and a note goes to stderr. On a network that list does not
+cover, the payment is refused with `payee_unchecked`; run the same request again.
 
 ## Initialize Policy
 
@@ -127,8 +143,10 @@ address.
 }
 ```
 
-Rules match an exact HTTPS origin and optional path prefix. The highest priority wins; an equal
-priority tie is rejected. Unattended payment entries must pin `payTo`; interactive-only rules may
+Rules match an exact HTTPS origin and optional path prefix. A prefix matches on a path-segment
+boundary: `/v1/messages` covers `/v1/messages` and `/v1/messages/batch`, never the sibling
+`/v1/messages2`; a prefix ending in `/` covers everything below it. The highest priority wins; an
+equal priority tie is rejected. Unattended payment entries must pin `payTo`; interactive-only rules may
 leave it open for confirmation. Payment entries are ordered preferences. Command options can
 narrow a persistent unattended rule but cannot widen it. Rules never apply to TaskMarket's own
 fees; the optional `marketplaceFees` section bounds those instead (see
@@ -465,6 +483,9 @@ A challenge that is malformed, oversized, or that carries a `digest` or an unsup
 credential header fails with `challenge_invalid`. A sponsored challenge with under 15 seconds left
 fails with `challenge_expired`.
 
+`payee_refused` and `payee_unchecked` are described under
+[Payments to Taskmarket](#payments-to-taskmarket). Nothing was signed.
+
 ### Not supported
 
 - MPP sessions (`intent: session`). Only `charge` is paid.
@@ -502,6 +523,17 @@ policy's RPC configuration:
 - A consumed `exact` nonce proves the exact charge.
 - A consumed `upto` nonce without a receipt proves money moved but not how much; the maximum stays
   counted as `settled_amount_unknown`.
+
+An `upto` payment whose service reports a successful settlement of zero with no transaction is
+recorded as settled for zero, and its response is returned. Nothing re-checks the nonce later, so
+the zero is what counts against the spend window and allocation caps.
+
+Session rails (for hosts that build on the payer library) draw payments from a confirmed deposit.
+A deposit reserved with a `payer` funds only that wallet's payments; one recorded without a wallet
+(as every deposit was before) funds any payment of its session. A deposit counts once against the
+spend window of the rule chosen for it by network and token (the highest-priority enabled rule with
+a spend window for that token), while each payment drawn from it is authorized by the rule that
+matches its URL and does not count against that rule's spend window again.
 
 Manual resolution is an audited last resort and requires an interactive confirmation:
 
